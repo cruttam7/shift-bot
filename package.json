@@ -1,0 +1,12 @@
+{
+  "name": "shift-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scout": "node bot.js scout",
+    "watch": "node bot.js watch"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

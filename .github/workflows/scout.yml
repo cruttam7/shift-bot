@@ -1,0 +1,32 @@
+name: Scout (one-off)
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install && npx playwright install --with-deps chromium
+      - run: node bot.js scout
+        env:
+          HF_USERNAME: ${{ secrets.HF_USERNAME }}
+          HF_PASSWORD: ${{ secrets.HF_PASSWORD }}
+      # Encrypt results (password = SCOUT_KEY) so nothing readable sits in this public repo
+      - run: 7z a -p"$SCOUT_KEY" -mhe=on scout.7z scout/ > /dev/null
+        env:
+          SCOUT_KEY: ${{ secrets.SCOUT_KEY }}
+      - name: Save encrypted results to the "scout" branch
+        run: |
+          git config user.name shift-bot
+          git config user.email shift-bot@users.noreply.github.com
+          git checkout --orphan scout
+          git rm -rf --cached . > /dev/null
+          git add -f scout.7z
+          git commit -m "scout results" > /dev/null
+          git push -f origin scout
