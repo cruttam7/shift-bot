@@ -4,13 +4,7 @@ name: Watch shifts
 # Pairs of entries cover both daylight saving (UTC+10:30) and standard time (UTC+9:30).
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '15 18 * * 5,6'   # Sat/Sun 4:45am ACDT
-    - cron: '15 19 * * 5,6'   # Sat/Sun 4:45am ACST
-    - cron: '0 0 * * 6,0'     # Sat/Sun 10:30am ACDT (second half of the day)
-    - cron: '0 1 * * 6,0'     # Sat/Sun 10:30am ACST
-    - cron: '15 21 * * 0-4'   # Mon-Fri 7:45am ACDT
-    - cron: '15 22 * * 0-4'   # Mon-Fri 7:45am ACST
+  # schedule paused: Humanforce shows a CAPTCHA to cloud servers
 
 concurrency:
   group: watch
