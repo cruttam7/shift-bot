@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "scout": "node bot.js scout",
-    "watch": "node bot.js watch"
+    "start": "node bot.js run",
+    "once": "node bot.js once",
+    "test-alert": "node bot.js test"
   },
   "dependencies": {
     "playwright": "^1.49.0"
