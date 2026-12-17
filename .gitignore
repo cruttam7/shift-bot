@@ -1,3 +1,7 @@
 node_modules/
+.env
+seen.json
+debug/
+logs/
 scout/
 scout.7z
