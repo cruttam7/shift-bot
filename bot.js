@@ -12,7 +12,8 @@ const USER = process.env.HF_USERNAME;
 const PASS = process.env.HF_PASSWORD;
 const TOPIC = process.env.NTFY_TOPIC;
 const CHECK_SECONDS = Number(process.env.CHECK_SECONDS || 90);
-const MAX_RUN_MIN = 350; // GitHub jobs stop at 360 min
+const MAX_RUN_MIN = 660; // covers the longest window (10h) in one run
+const STATE = 'state.json'; // saved login cookies, so we don't log in every run
 
 // Active windows, Adelaide local time. 0 = Sunday.
 const WINDOWS = {
@@ -95,7 +96,8 @@ async function login(page) {
 
 async function readShifts(page) {
   if (!SEL.shiftRow) throw new Error('Selectors not set yet - run scout first');
-  await page.goto(SEL.biddingUrl, { waitUntil: 'networkidle', timeout: 60000 });
+  if (page.url().startsWith(SEL.biddingUrl)) await page.reload({ waitUntil: 'networkidle', timeout: 60000 });
+  else await page.goto(SEL.biddingUrl, { waitUntil: 'networkidle', timeout: 60000 });
   const rows = page.locator(SEL.shiftRow);
   const n = await rows.count();
   const shifts = [];
@@ -163,8 +165,15 @@ async function watch() {
   let first = true;
 
   const browser = await chromium.launch();
-  const page = await browser.newPage();
-  await login(page);
+  const context = await browser.newContext(fs.existsSync(STATE) ? { storageState: STATE } : {});
+  const page = await context.newPage();
+  await page.goto(SEL.biddingUrl, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
+  if (await page.locator('input[type=password]').count()) {
+    await login(page);
+  } else {
+    log('Still logged in from last time');
+  }
+  await context.storageState({ path: STATE });
 
   while (activeWindow() && Date.now() - started < MAX_RUN_MIN * 60000) {
     const w = activeWindow();
@@ -192,7 +201,9 @@ async function watch() {
       }
     } catch (e) {
       log('Check failed:', e.message);
-      if (/login/i.test(e.message) || page.url().includes('login')) await login(page).catch(() => {});
+      if (/login/i.test(e.message) || page.url().includes('login') || await page.locator('input[type=password]').count()) {
+        await login(page).then(() => context.storageState({ path: STATE })).catch(() => {});
+      }
     }
     await page.waitForTimeout(CHECK_SECONDS * 1000);
   }
