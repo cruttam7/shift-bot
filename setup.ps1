@@ -27,8 +27,8 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js did 
 node --version
 
 Write-Host "[3/5] Installing browser engine (a few minutes)..." -ForegroundColor Cyan
-npm install --no-audit --no-fund
-npx playwright install chromium
+npm.cmd install --no-audit --no-fund
+npx.cmd playwright install chromium
 
 Write-Host "[4/5] Humanforce login (saved encrypted, only on this PC)" -ForegroundColor Cyan
 if (-not (Test-Path secret.xml)) {
