@@ -13,10 +13,17 @@ foreach ($f in 'bot.js', 'package.json', 'run.ps1') {
 }
 
 Write-Host "[2/5] Checking Node.js..." -ForegroundColor Cyan
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+function Refresh-Path { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') }
+Refresh-Path
+for ($i = 1; $i -le 10 -and -not (Get-Command node -ErrorAction SilentlyContinue); $i++) {
   winget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
-  $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+  Refresh-Path
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Write-Host "Another install is busy (often Windows Update). Waiting 60s, try $i of 10..." -ForegroundColor Yellow
+    Start-Sleep 60
+  }
 }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js did not install. Restart the PC and paste the command again.' }
 node --version
 
 Write-Host "[3/5] Installing browser engine (a few minutes)..." -ForegroundColor Cyan
