@@ -131,6 +131,10 @@ async function scout() {
   try {
     await page.goto(HF_BASE, { waitUntil: 'networkidle', timeout: 60000 });
     await snap('1-login');
+    if (/confirm you are human|captcha|verify you are/i.test(await page.content())) {
+      log('Scout: human check shown - stopping (not bypassing it)');
+      return;
+    }
     await login(page);
     await snap('2-home');
     const link = page.getByText(/shift bid|bidding|open shifts|available shifts/i).first();
@@ -152,6 +156,7 @@ async function scout() {
 
 async function watch() {
   if (!activeWindow()) { log('Outside active window - nothing to do'); return; }
+  if (!SEL.shiftRow) { log('Waiting for Claude to set selectors from the scout run'); return; }
   const started = Date.now();
   const seen = new Set();
   let latest = null;
