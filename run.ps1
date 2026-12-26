@@ -3,7 +3,7 @@ param([string]$mode = 'watch')
 Set-Location $PSScriptRoot
 $raw = 'https://raw.githubusercontent.com/cruttam7/shift-bot/main'
 
-# Pick up the latest bot.js (Claude fixes go out through GitHub).
+# Pick up the latest bot.js (fixes go out through GitHub).
 try {
   Invoke-WebRequest "$raw/bot.js" -OutFile bot.new -UseBasicParsing
   Move-Item bot.new bot.js -Force

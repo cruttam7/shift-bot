@@ -55,4 +55,4 @@ $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -StartWhen
   -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 11)
 Register-ScheduledTask -TaskName 'ShiftBot' -Action $action -Trigger $trigger -Settings $settings -Force | Out-Null
 
-Write-Host "`nDONE. Tell Claude: setup finished." -ForegroundColor Green
+Write-Host "`nDONE. Setup finished." -ForegroundColor Green

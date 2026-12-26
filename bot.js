@@ -21,7 +21,7 @@ const WINDOWS = {
   weekday: { days: [1, 2, 3, 4, 5], start: 8, end: 14, filter: isAfternoon },
 };
 
-// Filled in after the scouting run (Claude sets these from the screenshots).
+// Filled in after the scouting run, from its screenshots.
 const SEL = {
   biddingUrl: null,      // e.g. HF_BASE + '/...'
   shiftRow: null,        // CSS selector for one shift in the list
@@ -158,7 +158,7 @@ async function scout() {
 
 async function watch() {
   if (!activeWindow()) { log('Outside active window - nothing to do'); return; }
-  if (!SEL.shiftRow) { log('Waiting for Claude to set selectors from the scout run'); return; }
+  if (!SEL.shiftRow) { log('Waiting for selectors from the scout run'); return; }
   const started = Date.now();
   const seen = new Set();
   let latest = null;
